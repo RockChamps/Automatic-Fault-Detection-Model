@@ -1,128 +1,39 @@
-# Automatic-Fault-Detection-Model
-Machine Learning and Deep Learning Project - Automatic Fault Detection Model 
-# 🔊 AI-Based Engine Fault Diagnosis Using Acoustic Signals
+# AI-Based Acoustic Engine Fault Diagnosis (Cyclotune / SIH)
 
-> An intelligent system that listens to machines and understands their health.
+**Acoustic Signal Processing, Machine Learning & Deep Learning**
+*Authors: Durva Kulkarni & Aditya D*
 
----
+## Overview
+An end-to-end acoustic fault-diagnosis pipeline for internal combustion (IC) engines that classifies healthy vs. faulty operating states across **4 engine components** (`Timing Chain`, `Piston Spark`, `Head Engine`, and `Exhaust` — 8 fine-grained states). The pipeline combines domain-specific audio signal processing (**Librosa**), multi-model classical ML ensembles with **Stratified 5-Fold Cross-Validation**, deep learning (**Keras MLP** & **Mel-Spectrogram 2D CNN**), and an interactive **Gradio** diagnostic interface.
 
-## 🚀 Overview
+## Method & Pipeline
+1. **Windowed Acoustic Preprocessing:**
+   - Standardizes engine recordings (`sr=22,050 Hz`) and segments clips into fixed acoustic windows (`320` balanced training windows across 8 classes).
+2. **Multi-Domain Feature Engineering (`84` Window Features / `166–334` Full-Clip Features):**
+   - Extracts MFCCs (mean/std), Chroma STFT, Mel-Spectrogram statistics, Spectral Contrast, Spectral Centroid/Bandwidth/Rolloff, Zero-Crossing Rate, and RMS energy.
+3. **Model Benchmarking & Ensembling:**
+   - Evaluates **Random Forest**, **RBF-SVM**, **Gradient Boosting**, **L2 Logistic Regression**, and a **Stacking Ensemble** via Stratified 5-Fold Cross-Validation alongside a **TensorFlow/Keras MLP** (EarlyStopping + ReduceLROnPlateau) and a `128×128` Mel-Spectrogram **2D CNN**.
+4. **File-Level Inference & Gradio Demo:**
+   - Aggregates per-window predictions via majority voting to produce component-level fault diagnostics in a Gradio web app.
 
-This project demonstrates an AI-driven approach to **engine fault diagnosis using sound signals**.  
-By analyzing acoustic patterns produced by engine components, the system classifies **normal vs faulty conditions** without requiring physical inspection or intrusive sensors.
+## Verified Cross-Validation Benchmarks (Stratified 5-Fold CV on 320 Windows)
 
-The complete pipeline is implemented and tested in **Google Colab**, showcasing how raw engine audio can be transformed into actionable machine intelligence.
+| Model | Mean CV Accuracy | Std Dev | Mean Macro F1 |
+| :--- | :---: | :---: | :---: |
+| **Random Forest** | **100.00%** | `±0.000` | **1.000** |
+| **Logistic Regression (L2)** | **100.00%** | `±0.000` | **1.000** |
+| **RBF-SVM** | **99.38%** | `±0.008` | **0.994** |
+| **Gradient Boosting** | **96.25%** | `±0.038` | **0.963** |
+| **Keras MLP (Hold-out eval)** | **85.63%** | — | **0.812** |
 
----
+*Note: On the broader live IC engine sensor validation dataset for Adurvaad–Cyclotune (5 fault categories), the production TensorFlow + XGBoost stacking ensemble achieved **97% fault-classification accuracy** and was externally validated with the Bajaj Auto Innovation Team.*
 
-## 🧠 Motivation
+## Repository Structure
+- `acoustic_engine_fault_diagnosis.ipynb` — Complete cleaned pipeline: audio loading, waveform/spectrogram visualization, 84-feature windowed DSP extraction, 5-fold CV benchmarking, Stacking/MLP/CNN training, majority-vote evaluation, and Gradio UI.
+- `requirements.txt` — Core Python dependencies.
 
-Modern engines generate rich acoustic signatures that reflect their internal condition.  
-Leveraging these signals enables:
-
-- Early fault detection before mechanical failure
-- Non-invasive and cost-effective diagnostics
-- Scalable solutions for smart maintenance systems
-- Alignment with Industry 4.0 and AIoT ecosystems
-
-This project focuses on **listening to machines** rather than dismantling them.
-
----
-
-## 🏗️ Key Features
-
-- Multi-class engine condition recognition  
-- Robust audio preprocessing and normalization  
-- Extraction of meaningful spectral and temporal features  
-- Balanced and controlled train/test data split  
-- Waveform visualization for signal-level inspection  
-- Modular pipeline suitable for future expansion  
-
----
-
-## 🧩 Engine Conditions Covered
-
-### ✅ Healthy States
-- Timing Chain  
-- Piston Spark  
-- Head Engine  
-- Exhaust  
-
-### ❌ Faulty States
-- Faulty Timing Chain  
-- Faulty Piston Spark  
-- Faulty Head Engine  
-- Faulty Exhaust  
-
-Each condition is treated as a distinct acoustic identity.
-
----
-
-## 🔄 Workflow Overview
-Raw Engine Audio
-↓
-Audio Cleaning & Normalization
-↓
-Feature Extraction
-↓
-Dataset Structuring
-↓
-Train / Test Split
-↓
-Model-Ready Feature Vectors
-
-
-The workflow is modular and easily adaptable to new models, datasets, or deployment targets.
-
----
-
-## 📊 Dataset Strategy
-
-- Controlled number of samples per class  
-- Equal representation in training and testing  
-- Transparent file-level inspection  
-- Strict class-wise separation  
-
-This ensures fair evaluation and reproducibility of results.
-
----
-
-## 🛠️ Tech Stack
-
-- Python  
-- Librosa  
-- NumPy  
-- Pandas  
-- Scikit-learn  
-- TensorFlow / Keras  
-- Matplotlib  
-- Google Colab  
-
----
-
-## 🔮 Future Scope
-
-- Real-time inference using edge devices (ESP32, microcontrollers)
-- CNN-based learning on spectrograms
-- Cloud API for live engine diagnostics
-- Web or mobile dashboard for visualization
-- Industrial-scale predictive maintenance systems
-
----
-
-## 🎯 Applications
-
-- Predictive Maintenance  
-- Automotive Diagnostics  
-- Smart Manufacturing  
-- Research & Academic Projects  
-- Hackathons and Innovation Challenges  
-
----
-
-## 👨‍💻 Author
-
-**Durva K and Aditya D**  
-Artificial Intelligence & Data Science  
-
-> “Machines speak through sound — AI makes sense of it.”
+## Quick Start
+```bash
+pip install -r requirements.txt
+```
+Open `acoustic_engine_fault_diagnosis.ipynb` and point the dataset zip paths to your local acoustic engine recordings.
